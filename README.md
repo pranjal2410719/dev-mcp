@@ -1,40 +1,68 @@
 <!-- mcp-name: io.github.pranjal2410719/dev-mcp -->
 
-# 🧠 dev-mcp: AI Engineering Operating System (v2.2.2)
+# 🧠 dev-mcp
 
-`dev-mcp` is a production-grade **Model Context Protocol (MCP)** server that turns your AI assistants (Claude, Cursor, Gemini, Cline, Roo Code, Windsurf, Antigravity CLI) into autonomous **Technical Project Managers and Desktop Automation Engineers**. 
+**`dev-mcp`** (PyPI: [`braynix-dev-mcp`](https://pypi.org/project/braynix-dev-mcp/) · GitHub: [`pranjal2410719/dev-mcp`](https://github.com/pranjal2410719/dev-mcp) · v2.2.2)
 
-Rather than treating LLMs as stateless code generators, `dev-mcp` establishes a persistent **Project Brain** directly in your workspace repository. It preserves context, PRD specifications, phase timelines, task dependencies, architectural guards, and desktop verification states across multiple AI sessions and platforms.
+**The Problem:** AI coding assistants lose all project context between sessions, forget requirements, and bloat your context window with unused tools.
 
----
+`dev-mcp` fixes this by giving Claude, Cursor, Gemini, Cline, Windsurf, and Antigravity CLI a persistent **Project Brain** (`.project_brain/`) inside your repo and a profile-scoped MCP server:
 
-## 👥 Author & Maintainer Profile
-
-For inquiries, support, or technical contributions, reach out to:
-
-* **Name:** Pranjal Yadav
-* **Email:** [2k24.cs1l.2410719@gmail.com](mailto:2k24.cs1l.2410719@gmail.com)
-* **LinkedIn:** [linkedin.com/in/-pranjal22/](https://www.linkedin.com/in/-pranjal22/)
-* **GitHub:** [github.com/pranjal2410719](https://github.com/pranjal2410719)
+* **Persistent Project Brain**: Preserves PRDs, task dependencies, architectural decisions, and session handoffs across AI sessions and tools.
+* **Up to 71% Fewer Prompt Tokens (`DEV_MCP_PROFILE`)**: Load only the toolset you need (`code`, `planning`, `audit`, `desktop`) instead of all 91 tools on every turn.
+* **91 Tools Across 18 Modules**: File ops, ripgrep search, Git, PRD/phase tracking, dependency & security audits, and desktop GUI automation.
+* **Sandboxed by Default**: Path-jailed workspace access (`safe` / `lab` modes) and command filtering.
+* **Zero-Install Execution**: Run instantly via `uvx --from braynix-dev-mcp dev-mcp` or install globally with `uv tool install braynix-dev-mcp`.
 
 ---
 
-## ⚡ What's New in v2.2.2?
+## ⚡ Quick Install
 
-* **Top-Pinned Terminal Viewport & Windowed Scrolling**:
-  - `dev-mcp-guide` dynamically calculates terminal window dimensions (`lines - 9`) and windows table rows, completely eliminating viewport overflow and auto-scrolling to the bottom.
-  - Every view starts pinned at **Row 1 / Tool #1 / Section 1**.
-  - Full manual keyboard scrolling: <kbd>↑</kbd>/<kbd>↓</kbd> (or <kbd>j</kbd>/<kbd>k</kbd>) for row navigation, <kbd>PgUp</kbd>/<kbd>PgDn</kbd> for page jumps, and <kbd>Home</kbd>/<kbd>End</kbd> (or <kbd>g</kbd>/<kbd>G</kbd>) for jumping directly to top/bottom.
-  - General quickstart paginates section-by-section with live progress indicators (`● 1  ○ 2  ○ 3  ○ 4  ○ 5`).
-* **Python 3.10 / 3.11 Backward Compatibility (v2.2.1)**:
-  - Resolved Python 3.10/3.11 `SyntaxError` in `tools/git_ops.py` for nested f-strings.
-* **Streamlined Single-Panel Diagnostic Banner**:
-  - Suppressed duplicate internal FastMCP startup notices (`show_banner=False`) and routes all diagnostics cleanly to `sys.stderr`.
-* **Zero-Install PyPI Distribution (`braynix-dev-mcp`) & MCP Registry**:
-  - Run instantly anywhere via `uvx --from braynix-dev-mcp dev-mcp`.
-  - Registered under namespace `io.github.pranjal2410719/dev-mcp`.
-* **91 Registered MCP Tools across 18 specialized modules.**
-* **Dynamic Tool Profiling (`DEV_MCP_PROFILE`)**: Slash LLM prompt token consumption by up to **75%** (`code`, `planning`, `audit`, `desktop`, `all`).
+```bash
+# Run without installing
+uvx --from braynix-dev-mcp dev-mcp
+
+# Or install globally (provides `dev-mcp` and `dev-mcp-guide`)
+uv tool install braynix-dev-mcp
+```
+
+*(Also available via `pipx install braynix-dev-mcp` or `pip install braynix-dev-mcp`. See [Full Setup & Installation](#-full-setup--installation) for client configs.)*
+
+---
+
+## 🎬 In Action: Context Across Sessions
+
+```text
+── Session 1 (Cursor / Claude) ─────────────────────────────────────────
+> "Initialize the Project Brain and log our auth decision."
+
+  ✓ brain_init()            → Created .project_brain/ (config, prd/, tasks/, handoffs/)
+  ✓ prd_create("Auth v1")   → Saved 4 acceptance criteria to .project_brain/prd/
+  ✓ handoff_create()        → Recorded: "Use JWT + refresh rotation; 2/4 tasks done"
+
+── Session 2 (New chat, next day, or different AI client) ──────────────
+> "Resume where we left off."
+
+  ✓ session_resume()        → Loaded .project_brain/handoffs/latest.md
+  "Last session completed JWT middleware (2/4 tasks). Next up: refresh-token
+   rotation in auth/tokens.py, per PRD Auth v1."
+```
+
+---
+
+## 🎯 Tool Profiles & Token Optimization (`DEV_MCP_PROFILE`)
+
+Loading all 91 tools into an LLM context consumes ~12,500 system prompt tokens on every turn. Set `DEV_MCP_PROFILE` in your MCP client config to cut token overhead by up to **71%**:
+
+| Profile | Token Overhead | Reduction | Modules Loaded | Primary Use Case |
+| :--- | :--- | :--- | :--- | :--- |
+| `code` | ~4,200 tokens | **66.4%** | File Ops, Search, Context, Git Ops, Terminal | Fast daily coding and refactoring sprints |
+| `planning` | ~3,800 tokens | **69.6%** | PRD Manager, Todo Engine, Phase Manager, Context | Technical project management and roadmaps |
+| `audit` | ~4,500 tokens | **64.0%** | Readiness, Guardian, Dependency, Doctor, Outcome | Architecture review and security audits |
+| `desktop` | ~3,600 tokens | **71.2%** | Desktop Ops, Terminal, File Ops | GUI testing and desktop automation |
+| `all` (default) | ~12,500 tokens | 0% | All 18 modules (91 tools) | Full autonomous development workflows |
+
+To check the active profile programmatically, call `get_dev_mcp_profile()`.
 
 ---
 
@@ -78,22 +106,6 @@ On server boot, `dev-mcp` renders a clean, single-panel diagnostic banner pinned
 │                                                                                         │
 ╰─────────────────────────── Press ? for Interactive Guide · q to stop ───────────────────╯
 ```
-
----
-
-## 🎯 Tool Profiles & Token Optimization (`DEV_MCP_PROFILE`)
-
-Loading 91 tools into an LLM context consumes ~12,500 system prompt tokens on every turn. Set the `DEV_MCP_PROFILE` environment variable in your client configuration to load only what you need:
-
-| Profile | Token Overhead | Reduction | Modules Loaded | Primary Use Case |
-| :--- | :--- | :--- | :--- | :--- |
-| `code` | ~4,200 tokens | **66.4%** | File Ops, Search, Context, Git Ops, Terminal | Fast daily coding and refactoring sprints |
-| `planning` | ~3,800 tokens | **69.6%** | PRD Manager, Todo Engine, Phase Manager, Context | Technical project management and roadmaps |
-| `audit` | ~4,500 tokens | **64.0%** | Readiness, Guardian, Dependency, Doctor, Outcome | Architecture review and security audits |
-| `desktop` | ~3,600 tokens | **71.2%** | Desktop Ops, Terminal, File Ops | GUI testing and desktop automation |
-| `all` (default) | ~12,500 tokens | 0% | All 18 modules (91 tools) | Full autonomous development workflows |
-
-To check the active profile programmatically, call `get_dev_mcp_profile()`.
 
 ---
 
@@ -428,3 +440,21 @@ For security specifications, see **[docs/security.md](docs/security.md)**.
 # Verify optimization benchmarks
 .venv/bin/python tests/test_optimizations.py
 ```
+
+
+---
+
+## ⚡ Changelog (v2.2.2)
+
+* **Top-Pinned Terminal Viewport & Windowed Scrolling**: `dev-mcp-guide` dynamically calculates terminal window dimensions (`lines - 9`), pins every view at Row 1 / Tool #1 / Section 1, and supports keyboard scrolling (`↑`/`↓`, `j`/`k`, `PgUp`/`PgDn`, `Home`/`End`, `g`/`G`).
+* **Python 3.10 / 3.11 Backward Compatibility (v2.2.1)**: Resolved `SyntaxError` in `tools/git_ops.py` for nested f-strings.
+* **Streamlined Single-Panel Diagnostic Banner**: Suppressed duplicate internal FastMCP startup notices (`show_banner=False`) and routes diagnostics cleanly to `sys.stderr`.
+* **PyPI & MCP Registry**: Published as `braynix-dev-mcp` and registered under `io.github.pranjal2410719/dev-mcp`.
+
+See [docs/release-notes-v2.2.2.md](docs/release-notes-v2.2.2.md) for full details.
+
+---
+
+## 👥 Author & Maintainer
+
+* **Pranjal Yadav** — [2k24.cs1l.2410719@gmail.com](mailto:2k24.cs1l.2410719@gmail.com) · [LinkedIn](https://www.linkedin.com/in/-pranjal22/) · [GitHub](https://github.com/pranjal2410719)
